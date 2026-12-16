@@ -285,7 +285,7 @@ $('wiz').addEventListener('click',e=>{
  else if(t.closest('[data-skip]')){a.skip=1;keep();close()}
  else if(t.closest('[data-go]')){
   const d=+t.closest('[data-go]').dataset.go;
-  if(d>0&&step===3){a.done=1;keep();close();build(true);A.go('plan');A.toast('Your plan is ready.')}
+  if(d>0&&step===3){a.done=1;keep();close();build(true);A.go('plan');A.toast('Your plan is ready.');window.stayonTrack&&window.stayonTrack('plan-made')}
   else{step=Math.max(0,step+d);draw();$('wiz').querySelector('.wzm').scrollTop=0}
  }
 });

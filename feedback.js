@@ -41,7 +41,7 @@ $('fbk').addEventListener('click',e=>{
  if(fb.endpoint){
   busy=true;say('Sending…');
   fetch(fb.endpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({subject:'StayOn feedback: '+verdict,from_name:'StayOn feedback',verdict,message:text,email:mail||undefined},fb.fields||{}))})
-   .then(r=>r.json().catch(()=>({})).then(j=>{busy=false;if(!r.ok||j.success===false)throw 0;done('Sent. Thank you.')}))
+   .then(r=>r.json().catch(()=>({})).then(j=>{busy=false;if(!r.ok||j.success===false)throw 0;done('Sent. Thank you.');window.stayonTrack&&window.stayonTrack(helped===false?'feedback-not-helped':'feedback-helped')}))
    .catch(()=>{busy=false;say('It could not be sent just now. Please try again in a moment.',true)});
  }else if(fb.email){
   const a=document.createElement('a');a.href='mailto:'+fb.email+'?subject='+encodeURIComponent('StayOn feedback: '+verdict)+'&body='+encodeURIComponent(text);a.click();

@@ -2,6 +2,10 @@
 
 See what stays on when NEPA goes off, what trips, and why.
 
+**Live: https://stayon.oluwadamilare.dev**
+
+![StayOn on a phone: the questions, the plan, the running view and the house drawing](screenshot.png)
+
 StayOn models a Nigerian home with NEPA, a generator, solar panels, an inverter and a battery. Switch appliances and supplies on and off, move the clock, and watch the power flow, the battery countdown, a 24-hour forecast and running costs.
 
 ## Run it
@@ -19,7 +23,9 @@ Open `index.html` in a browser, or copy the folder to any web host. It is plain 
 | `forecast.js` | 24-hour forecast, costs and suggestions |
 | `wizard.js` | Guided start, system recommendation and cost against petrol |
 | `feedback.js` | Thumbs up or down and a note, sent to you |
+| `analytics.js` | Optional visit counting, off until a code is set in `config.js` |
 | `config.js` | The one file to edit: where feedback goes, and an optional credit line |
+| `screenshot.png` | The picture at the top of this README. Not used by the site |
 | `run-tests.js` | Runs the scenario test suite in Node |
 
 ## Feedback to your email
@@ -31,6 +37,10 @@ A static site cannot send email by itself, so `config.js` points the feedback bo
 3. Or skip the service and set `feedback.email`: the visitor's own email app then opens with the message ready.
 
 Until one of these is set, the box says feedback is not connected.
+
+## Counting visits
+
+Sign up at goatcounter.com, pick a code, and put it in `config.js` under `analytics.goatcounter`. Visits then show on yourcode.goatcounter.com, along with three events: `plan-made`, `feedback-helped` and `feedback-not-helped`. No cookies are used. Nothing is counted on a local copy or while the code is empty.
 
 ## Tests
 

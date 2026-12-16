@@ -8,7 +8,6 @@ const hms=h=>{const s=Math.max(0,Math.round(h*3600)),H=Math.floor(s/3600),p=n=>S
 const hm=h=>{const m=Math.max(0,Math.round(h*60));return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' m'};
 const naira=n=>'₦'+Math.round(n).toLocaleString('en-US');
 const kwh=wh=>(wh/1000).toFixed(wh<9995?2:1)+' kWh';
-const dayClock=t=>'Pretend time '+E.hhmm(t)+(t>=86400?' · day '+(Math.floor(t/86400)+1):'');
 const units=wh=>(wh/1000).toFixed(1)+' units';
 
 /* ---------- appliance drawings (x = centre each was drawn at) ---------- */
@@ -243,7 +242,7 @@ function renderFast(){
  $('lcdBar').setAttribute('width',76*soc/100);$('lcdBar').setAttribute('fill',bc);$('lcdSoc').textContent=S.inv?r+'%':'';
  if(document.activeElement!==$('soc'))$('soc').value=r;$('socv').textContent=r+'%';
  if(!todDrag){$('tod').value=Math.floor(hr*4)/4;$('todv').textContent=E.hhmm(S.t)}
- $('clk').textContent=dayClock(S.t);
+ {const c=$('clk'),d=S.t>=86400?' (day '+(Math.floor(S.t/86400)+1)+')':'',t=d+E.hhmm(S.t);if(c._t!==t){c._t=t;c.innerHTML='<small>Pretend time'+d+'</small> '+E.hhmm(S.t)}}
  /* sky */
  const day=hr>C.pv.rise&&hr<C.pv.set,wx=C.env.weather;
  paintSky(hr,day,wx);
