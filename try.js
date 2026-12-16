@@ -100,9 +100,10 @@ function chip(L,d){
 function draw(force){
  const L=A.live();if(!L.F)return;
  const{F,S,C,speed}=L,soc=S.batWh/C.bat.capWh*100,r=Math.round(soc);
- document.body.classList.toggle('out',!F.src);
+ document.body.classList.toggle('night',skyAt((S.t/3600)%24,C,C.env.weather).light<.35);
  const w=words(L),hr=(S.t/3600)%24;
  const k=JSON.stringify([w,Math.floor(hr*12),r,speed,C.env.weather,S.nepa,S.gen,F.from,F.src,C.dev.map(d=>[d.on,F.run[d.id]>0,E.inUse(d,S.t)]),document.body.classList.contains('inst')]);
+ const ck=root.querySelector('.tclk');if(ck&&ck.textContent!==E.hhmm(S.t))ck.textContent=E.hhmm(S.t);
  if(!force&&k===key)return;key=k;
  const fast=speed>1,e=C.dev.filter(d=>d.g==='e'),h=C.dev.filter(d=>d.g==='h');
  const circ=2*Math.PI*46,col=soc>50?'#16a05a':soc>25?'#e8a317':'#d93a2b';
@@ -111,7 +112,7 @@ function draw(force){
  <div class="tys">${scene(L)}<span class="tclk${fast?' fast':''}">${E.hhmm(S.t)}</span></div>
  <div class="tyb" aria-live="polite">
   <p class="tyh">${esc(w.h)}</p>
-  <div class="tyr"><div class="ring" role="img" aria-label="Battery ${r}% full"><svg viewBox="0 0 104 104"><circle class="tr" cx="52" cy="52" r="46"/><circle class="pg" cx="52" cy="52" r="46" stroke="${col}" stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-Math.min(100,Math.max(0,soc))/100)}"/></svg><b>${r}%</b></div>
+  <div class="tyr"><div class="ring" role="img" aria-label="Battery ${r}% full"><svg viewBox="0 0 104 104"><g transform="rotate(-90 52 52)"><circle class="tr" cx="52" cy="52" r="46"/><circle class="pg" cx="52" cy="52" r="46" stroke="${col}" stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-Math.min(100,Math.max(0,soc))/100)}"/></g><text x="52" y="53" text-anchor="middle" dominant-baseline="central" font-size="${r>=100?17:r>=10?21:23}">${r}%</text></svg></div>
   <div class="tyl"><strong>${esc(w.s)}</strong>${w.l?`<span>${esc(w.l)}</span>`:''}</div></div>
   ${w.trip?'<div class="tyt">The inverter tripped. Tap an appliance below to switch it off, then reset.</div>':''}
   <div class="tya">
@@ -131,7 +132,7 @@ root.addEventListener('click',e=>{
  if(t.dataset.dev){A.act.dev(t.dataset.dev);return}
  const a=t.dataset.act;
  if(a==='nepa')A.act.nepa();else if(a==='gen')A.act.gen();else if(a==='reset')A.act.reset();else if(a==='wx')A.act.wx();
- else if(a==='speed'){A.setSpeed(A.live().speed>1?1:FAST)}
+ else if(a==='speed'){if(A.live().speed>1)A.toRealTime();else A.setSpeed(FAST)}
  else if(a==='inst'){const on=!document.body.classList.contains('inst');document.body.classList.toggle('inst',on);A.setView('full');draw(true);if(on)setTimeout(()=>document.getElementById('dia').scrollIntoView({behavior:'smooth',block:'start'}),60)}
  draw(true);
 });

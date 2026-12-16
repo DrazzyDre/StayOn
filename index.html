@@ -772,11 +772,11 @@ body:not(.inst) #dia,body:not(.inst) #twinsec{display:none!important}
 .tyh{font-family:var(--display);font-size:clamp(22px,5vw,30px);font-weight:700;line-height:1.15;margin:0}
 .tyr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-top:16px}
 .ring{position:relative;width:104px;height:104px}
-.ring svg{width:104px;height:104px;transform:rotate(-90deg)}
+.ring svg{width:104px;height:104px;display:block}
 .ring circle{fill:none;stroke-width:11}
 .ring .tr{stroke:var(--bg)}
 .ring .pg{stroke-linecap:round;transition:stroke-dashoffset .5s,stroke .5s}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.ring text{font-family:var(--display);font-weight:700;fill:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .tyl strong{display:block;font-size:20px;line-height:1.3;font-weight:800}
 .tyl span{display:block;color:var(--mute);font-size:15.5px;margin-top:4px}
 .tya{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
@@ -811,20 +811,20 @@ body:not(.inst) #dia,body:not(.inst) #twinsec{display:none!important}
 .scn .tap{fill:#fff;font:800 10px Overpass,sans-serif;paint-order:stroke;stroke:rgba(27,33,80,.55);stroke-width:3px;pointer-events:none}
 
 /* night: no NEPA and no generator. Only what the battery carries glows */
-body.out[data-tab=run]{--bg:#161b44;--card:#222a63;--ink:#f4f2ff;--mute:#b3b7de;--line:#353e80;background:#161b44;color:#f4f2ff}
-body.out[data-tab=run] header,body.out[data-tab=run] .tabs{background:#161b44}
-body.out[data-tab=run] .brand svg rect{fill:#ffc83d}body.out[data-tab=run] .brand svg circle{fill:#161b44}
-body.out[data-tab=run] .tabs button{background:#222a63;color:#b3b7de}
-body.out[data-tab=run] .tabs button[aria-selected=true]{background:#f4f2ff;color:#161b44}
-body.out[data-tab=run] .tabs button i{background:#161b44;color:#f4f2ff}
-body.out[data-tab=run] .tabs button[aria-selected=true] i{background:var(--sun);color:#161b44}
-body.out .ty{background:#222a63}
-body.out .tch{background:#1a2052}
-body.out .tch.on{background:#3a3a3a;background:color-mix(in srgb,#ffc83d 22%,#222a63);box-shadow:0 0 0 2px #ffc83d inset,0 0 26px rgba(255,200,61,.35)}
-body.out .tch.off{opacity:.38}
-body.out .tya .big.back{color:#161b44}
-body.out[data-tab=run] footer,body.out[data-tab=run] footer a{color:#b3b7de}
-body.out[data-tab=run] #fbk .fbk{background:#222a63}
+body.night[data-tab=run]{--bg:#161b44;--card:#222a63;--ink:#f4f2ff;--mute:#b3b7de;--line:#353e80;background:#161b44;color:#f4f2ff}
+body.night[data-tab=run] header,body.night[data-tab=run] .tabs{background:#161b44}
+body.night[data-tab=run] .brand svg rect{fill:#ffc83d}body.night[data-tab=run] .brand svg circle{fill:#161b44}
+body.night[data-tab=run] .tabs button{background:#222a63;color:#b3b7de}
+body.night[data-tab=run] .tabs button[aria-selected=true]{background:#f4f2ff;color:#161b44}
+body.night[data-tab=run] .tabs button i{background:#161b44;color:#f4f2ff}
+body.night[data-tab=run] .tabs button[aria-selected=true] i{background:var(--sun);color:#161b44}
+body.night .ty{background:#222a63}
+body.night .tch{background:#1a2052}
+body.night .tch.on{background:#3a3a3a;background:color-mix(in srgb,#ffc83d 22%,#222a63);box-shadow:0 0 0 2px #ffc83d inset,0 0 26px rgba(255,200,61,.35)}
+body.night .tch.off{opacity:.38}
+body.night .tya .big.back{color:#161b44}
+body.night[data-tab=run] footer,body.night[data-tab=run] footer a{color:#b3b7de}
+body.night[data-tab=run] #fbk .fbk{background:#222a63}
 
 /* ---------- Details ---------- */
 .dethead p{color:var(--mute);max-width:70ch;margin:8px 0 0}

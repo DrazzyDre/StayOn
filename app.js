@@ -319,7 +319,19 @@ App.refresh=refresh;
 /* the Try it screen reads the live state and acts through these */
 App.live=()=>({F,proj,speed,S,C});
 App.headline=()=>F?headline():null;
-App.setSpeed=v=>{speed=v;renderSlow()};
+let snap=null;
+App.setSpeed=v=>{if(v>1&&speed<=1)snap={S:JSON.parse(JSON.stringify(S)),at:Date.now()};speed=v;renderSlow()};
+const realSec=()=>{const d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()};
+/* back to normal speed and to the real time of day: the clock runs through the hours in between, as Skip ahead does */
+App.toRealTime=function(){
+ speed=1;clearScen();
+ /* undo the fast-forward: go back to the moment it started, then let the real time that has passed since then run at normal speed */
+ if(snap){const back=snap,el=Math.min(86400,Math.max(0,(Date.now()-back.at)/1000));snap=null;for(const k in S)delete S[k];Object.assign(S,back.S);if(el>=1)E.step(S,C,el);note('info','Back to real time, '+E.hhmm(S.t)+'.');refresh();saveSim();return}
+ const gap=(realSec()-S.t%86400+86400)%86400;
+ if(gap>=60&&gap<=43200){const b0=Math.round(S.batWh/C.bat.capWh*100);E.step(S,C,gap);const b1=Math.round(S.batWh/C.bat.capWh*100);
+  const m=`Back to real time, ${E.hhmm(S.t)}. The clock ran on ${hm(gap/3600)}, so the battery ${b0===b1?'stayed at '+b1+'%':'went from '+b0+'% to '+b1+'%'}.`;note('info',m);toast(m)}
+ refresh();saveSim();
+};
 App.act={nepa:()=>{clearScen();manual('nepa',S.nepa?0:1)},gen:()=>$('btnGen').click(),reset:()=>$('btnReset').click(),
  dev:id=>{const dv=byId(id);if(dv){clearScen();toggleDev(dv)}},
  wx:()=>{C.env.weather=WX[(WX.indexOf(C.env.weather)+1)%4];App.edited['env.weather']=1;toast('Weather: '+E.WEATHER[C.env.weather].n);App.configChanged()}};
@@ -596,7 +608,8 @@ $('flow').addEventListener('click',e=>{
  else if(t.dataset.act==='nepa')$('btnNepa').click();else if(t.dataset.act==='gen')$('btnGen').click();else if(t.dataset.act==='reset')$('btnReset').click();
  else if(t.dataset.act==='wx'){C.env.weather=WX[(WX.indexOf(C.env.weather)+1)%4];toast('Weather: '+E.WEATHER[C.env.weather].n);App.configChanged()}
 });
-loadSim();addEventListener('pagehide',saveSim);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSim()});
+loadSim();{const r=(()=>{const d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()})();S.t=Math.floor(S.t/86400)*86400+r}
+addEventListener('pagehide',saveSim);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSim()});
 App.setView('full');
 try{if(!localStorage.getItem(SKEY)){const d=new Date();S.t=d.getHours()*3600+d.getMinutes()*60}}catch(e){}
 renderDevs();buildDia();runTests();refresh();
