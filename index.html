@@ -800,6 +800,11 @@ body:not(.inst) #dia,body:not(.inst) #twinsec{display:none!important}
 .tyx .lnk{font-size:15px}
 .tyt{margin-top:14px;border-radius:16px;background:#ffe1dc;color:#7c1d12;padding:12px 14px;font-weight:600}
 .scn .pole,.scn .gen,.scn .sun{cursor:pointer}
+/* no grey tap box or focus frame around the pole, generator or sun when tapped; keyboard users get a ring on the object itself */
+.tys,.scn,.scn g,.tch,.tya button{-webkit-tap-highlight-color:transparent}
+.scn g[data-act]{outline:none}
+.scn g[data-act]:focus-visible > :nth-child(2){stroke:#2459d6;stroke-width:3;paint-order:stroke}
+.scn g.sun:focus-visible circle:last-child{stroke:#2459d6;stroke-width:3}
 .scn .wire{fill:none;stroke-width:3}
 .scn .wire.live{stroke-dasharray:7 7;animation:flowd 1s linear infinite}
 @keyframes flowd{to{stroke-dashoffset:-14}}
