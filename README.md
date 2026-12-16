@@ -1,0 +1,45 @@
+# StayOn — home power simulator
+
+See what stays on when NEPA goes off, what trips, and why.
+
+StayOn models a Nigerian home with NEPA, a generator, solar panels, an inverter and a battery. Switch appliances and supplies on and off, move the clock, and watch the power flow, the battery countdown, a 24-hour forecast and running costs.
+
+## Run it
+
+Open `index.html` in a browser, or copy the folder to any web host. It is plain static files: no build step, no server code, and it can be deployed from a private or public repository.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | Page, styles and the house drawing |
+| `engine.js` | The simulation model. Pure JavaScript, no DOM |
+| `app.js` | Drawing, status, switches, appliances, situations |
+| `settings.js` | Settings and assumptions, with provenance tags and resets |
+| `forecast.js` | 24-hour forecast, costs and suggestions |
+| `wizard.js` | Guided start, system recommendation and cost against petrol |
+| `feedback.js` | Thumbs up or down and a note, sent to you |
+| `config.js` | The one file to edit: where feedback goes, and an optional credit line |
+| `run-tests.js` | Runs the scenario test suite in Node |
+
+## Feedback to your email
+
+A static site cannot send email by itself, so `config.js` points the feedback box at a form-to-email service.
+
+1. Sign up with a service that accepts a JSON POST and forwards it to your inbox (Web3Forms and Formspree are two).
+2. Put its address in `feedback.endpoint`. If it needs an access key, add it under `feedback.fields`, for example `{access_key:'...'}`. These keys are meant to be public.
+3. Or skip the service and set `feedback.email`: the visitor's own email app then opens with the message ready.
+
+Until one of these is set, the box says feedback is not connected.
+
+## Tests
+
+```
+node run-tests.js
+```
+
+Twelve fixed scenarios and five hand-formula checks run through the engine. Each one also checks, at every step, that energy in equals energy out plus what the battery stored, that no flow or total goes negative, and that the battery stays between empty and full. The same suite runs in the page under "Engine self-check".
+
+## What it is not
+
+A planning model, not a wiring design. Every default is an estimate or a reseller-listed figure; nothing is manufacturer-verified. Wiring, changeovers, protection and earthing are work for a qualified electrician.
