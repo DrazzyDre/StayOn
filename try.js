@@ -100,7 +100,7 @@ function chip(L,d){
 function draw(force){
  const L=A.live();if(!L.F)return;
  const{F,S,C,speed}=L,soc=S.batWh/C.bat.capWh*100,r=Math.round(soc);
- document.body.classList.toggle('night',skyAt((S.t/3600)%24,C,C.env.weather).light<.35);
+ /* the page keeps its colours; only the house scene follows the time of day */
  const w=words(L),hr=(S.t/3600)%24;
  const k=JSON.stringify([w,Math.floor(hr*12),r,speed,C.env.weather,S.nepa,S.gen,F.from,F.src,C.dev.map(d=>[d.on,F.run[d.id]>0,E.inUse(d,S.t)]),document.body.classList.contains('inst')]);
  const ck=root.querySelector('.tclk');if(ck&&ck.textContent!==E.hhmm(S.t))ck.textContent=E.hhmm(S.t);
