@@ -25,6 +25,9 @@ Open `index.html` in a browser, or copy the folder to any web host. It is plain 
 | `feedback.js` | Thumbs up or down and a note, sent to you |
 | `analytics.js` | Optional visit counting, off until a code is set in `config.js` |
 | `config.js` | The one file to edit: where feedback goes, and an optional credit line |
+| `how-much-solar-do-i-need/` | A plain guide to sizing solar for a Nigerian home, written for search engines and people |
+| `robots.txt`, `sitemap.xml` | Tell search engines and AI search tools what to read |
+| `og-image.png`, `favicon.svg`, `apple-touch-icon.png` | Link preview picture and icons |
 | `screenshot.png` | The picture at the top of this README. Not used by the site |
 | `run-tests.js` | Runs the scenario test suite in Node |
 

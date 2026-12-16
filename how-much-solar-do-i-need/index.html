@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How much solar do I need? Sizing for Nigerian homes | StayOn</title>
+<meta name="description" content="How to size an inverter, battery and solar panels for a Nigerian home, with typical appliance wattages, worked examples with prices, and why quotes differ.">
+<link rel="canonical" href="https://stayon.oluwadamilare.dev/how-much-solar-do-i-need/">
+<meta name="theme-color" content="#13242e">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="StayOn">
+<meta property="og:title" content="How much solar do I need for my home in Nigeria?">
+<meta property="og:description" content="How the inverter, battery and panel numbers on a quote work, with typical wattages and worked examples for Nigerian homes.">
+<meta property="og:url" content="https://stayon.oluwadamilare.dev/how-much-solar-do-i-need/">
+<meta property="og:image" content="https://stayon.oluwadamilare.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_NG">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Article","headline":"How much solar do I need for my home in Nigeria?","description":"How to size an inverter, battery and solar panels for a Nigerian home, with typical appliance wattages and worked examples.","datePublished":"2026-12-16","dateModified":"2026-12-16","inLanguage":"en-NG","mainEntityOfPage":"https://stayon.oluwadamilare.dev/how-much-solar-do-i-need/","image":"https://stayon.oluwadamilare.dev/og-image.png","author":{"@type":"Person","name":"Oluwadamilare Oyediran","url":"https://oluwadamilare.dev"},"publisher":{"@type":"Person","name":"Oluwadamilare Oyediran"},"about":["Solar power","Inverter sizing","Battery sizing","Nigeria"]},
+{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"StayOn","item":"https://stayon.oluwadamilare.dev/"},{"@type":"ListItem","position":2,"name":"How much solar do I need?","item":"https://stayon.oluwadamilare.dev/how-much-solar-do-i-need/"}]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What size inverter do I need for a fridge?","acceptedAnswer":{"@type":"Answer","text":"A typical medium fridge runs at about 150 W but can draw around five times that for a moment when its motor starts. A 1 kVA inverter (about 800 W continuous, about 1,600 W for a moment) covers a fridge plus lights, a TV and fans. Check the rating plate on your own fridge."}},
+{"@type":"Question","name":"How long will a 2.5 kWh battery last?","acceptedAnswer":{"@type":"Answer","text":"A 2.5 kWh lithium battery with 90% usable gives about 2,250 Wh. Running 200 W of appliances through a 1 kVA inverter that is about 90% efficient and uses about 18 W itself, that is roughly 2,250 ÷ (200 ÷ 0.9 + 18) ≈ 9.4 hours. A tubular battery of the same size gives about half, because only about 50% of it should be used."}},
+{"@type":"Question","name":"How many solar panels do I need?","acceptedAnswer":{"@type":"Answer","text":"Add up the energy your backed-up appliances use in a day, then divide by your peak sun hours times about 0.8 for losses, and add a margin. In Lagos, with about 4.3 peak sun hours, one 550 W panel gives roughly 1.9 kWh on a typical day."}},
+{"@type":"Question","name":"Why do installers recommend different sizes for the same house?","acceptedAnswer":{"@type":"Answer","text":"Quotes differ in which appliances they assume stay on, for how many hours, how much of the battery may be used, how much sun they expect and how much margin they add. Writing these down, as StayOn does, makes quotes comparable."}}
+]}]}
+</script>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#13242e;--mute:#566673;--line:#e2ded5;--sun:#ffc21a;--green:#16a05a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Overpass,system-ui,sans-serif}
+a{color:#0b5fbf}
+header{background:var(--ink);color:#fff}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:21px;color:#fff;text-decoration:none}
+.brand svg{width:30px;height:30px}
+.cta{display:inline-block;background:var(--sun);color:var(--ink);font-weight:800;text-decoration:none;border-radius:12px;padding:10px 16px 8px;line-height:1.2}
+.w{max-width:760px;margin:0 auto;padding:0 18px}
+main{padding:28px 0 40px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.1;margin:6px 0 12px;letter-spacing:-.01em}
+h2{font-size:26px;line-height:1.2;margin:40px 0 8px}
+h3{font-size:19px;margin:24px 0 4px}
+.lede{font-size:20px;color:#2c3e49}
+.meta{color:var(--mute);font-size:15px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:20px 0}
+.three{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:16px 0}
+.three div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.three b{display:block;font-size:19px}
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.ex table,.ex tbody,.ex tr,.ex td{display:block;min-width:0}.ex thead{display:none}.ex tr{padding:14px 16px;border-bottom:1px solid var(--line)}.ex tr:last-child{border-bottom:0}.ex td{border:0;padding:2px 0}.ex td:first-child{font-weight:800;margin-bottom:4px}.ex td[data-l]::before{content:attr(data-l);color:var(--mute);font-size:13.5px;text-transform:uppercase;letter-spacing:.04em;margin-right:8px}}
+.note{font-size:15px;color:var(--mute)}
+.end{background:var(--ink);color:#fff;border-radius:20px;padding:24px;margin-top:40px}
+.end h2{margin-top:0;color:#fff}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0}
+summary{font-weight:800;cursor:pointer}
+footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<header><div class="w"><a class="brand" href="../"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#ffc21a"/><circle cx="17" cy="17" r="7.5" fill="#13242e"/><path d="M17 4v4M17 26v4M4 17h4M26 17h4" stroke="#13242e" stroke-width="2.6" stroke-linecap="round"/><path d="M18.5 12l-4.5 6h3.4l-1.4 4.5 4.8-6.3h-3.4z" fill="#ffc21a"/></svg>StayOn</a><a class="cta" href="../">Plan my system</a></div></header>
+<main class="w">
+<p class="meta">A plain guide · Updated 16 December 2026</p>
+<h1>How much solar do I need for my home in Nigeria?</h1>
+<p class="lede">Ask three installers and you may get three different answers. This guide explains the three numbers on every solar quote, how to work them out for your own appliances, and what a few common Nigerian homes would need.</p>
+<p>If you would rather not do the sums, <a href="../">StayOn</a> asks a few questions about your home and does them for you, free. Then you can take light and watch what stays on.</p>
+
+<h2>The three numbers on every quote</h2>
+<div class="three">
+<div><b>Inverter, in kVA</b>How much it can run at once. Too small and it trips when something big switches on.</div>
+<div><b>Battery, in kWh</b>How long it lasts when NEPA is off. Think of it as the size of the tank.</div>
+<div><b>Solar panels, in watts</b>How fast the battery refills during the day, so you are not paying NEPA or buying petrol to charge it.</div>
+</div>
+<p>A useful rule: <strong>1 kVA runs about 800 W</strong> of appliances steadily, and about twice that for a moment when a motor starts.</p>
+
+<h2>Step 1: List what must stay on</h2>
+<p>Only count the appliances you need when there is no light. Most people keep the fridge, lights, fans, TV, router and phone chargers on backup, and leave the pressing iron, kettle, pumping machine and air conditioner for NEPA or the generator, because those alone can need a far bigger system.</p>
+<p>These are typical figures. The real number is on the label or rating plate of your own appliance.</p>
+<div class="tw"><table>
+<thead><tr><th>Appliance</th><th>Typical watts</th><th>Range</th></tr></thead>
+<tbody>
+<tr><td>LED bulb</td><td class="n">9 W</td><td class="n">5–15 W</td></tr>
+<tr><td>Router or MiFi</td><td class="n">12 W</td><td class="n">10–25 W</td></tr>
+<tr><td>Phone charger</td><td class="n">15 W</td><td class="n">10–45 W</td></tr>
+<tr><td>Decoder</td><td class="n">20 W</td><td class="n"></td></tr>
+<tr><td>Standing fan</td><td class="n">60 W</td><td class="n">45–80 W</td></tr>
+<tr><td>Ceiling fan</td><td class="n">75 W</td><td class="n">60–90 W</td></tr>
+<tr><td>Laptop</td><td class="n">65 W</td><td class="n">45–130 W</td></tr>
+<tr><td>TV</td><td class="n">100 W</td><td class="n">60 W (32 inch) – 160 W (55 inch)</td></tr>
+<tr><td>Chest freezer</td><td class="n">120 W</td><td class="n">90–200 W, more when starting</td></tr>
+<tr><td>Fridge</td><td class="n">150 W</td><td class="n">90–250 W, more when starting</td></tr>
+<tr><td>Desktop computer and monitor</td><td class="n">200 W</td><td class="n">150–350 W</td></tr>
+<tr><td>Air conditioner</td><td class="n">900 W</td><td class="n">750 W (1 HP) – 1,500 W (2 HP)</td></tr>
+<tr><td>Pressing iron</td><td class="n">1,000 W</td><td class="n">1,000–2,000 W</td></tr>
+<tr><td>Electric kettle</td><td class="n">1,800 W</td><td class="n">1,500–2,200 W</td></tr>
+</tbody></table></div>
+<p class="note">Fridges and freezers cycle on and off, so over a day they use less than their rating suggests, but their motor can draw several times its running power for a moment when it starts.</p>
+
+<h2>Step 2: Size the inverter</h2>
+<p>Add the watts of everything that could be on at the same time and add a quarter for headroom. Then check that the moment a fridge or freezer motor starts, the inverter can briefly handle the extra. For a 150 W fridge, that start can be around 750 W. A 1 kVA inverter handles about 1,600 W for a moment, so it copes.</p>
+
+<h2>Step 3: Size the battery</h2>
+<p>Work out the energy your backed-up appliances use through the hours you want covered, then allow for what the inverter loses and uses itself, and for the part of the battery you should not use.</p>
+<div class="box">
+<p style="margin-top:0"><strong>Example:</strong> 200 W of appliances on a 2.5 kWh lithium battery.</p>
+<p>Lithium batteries can use about 90%, so about 2,250 Wh is usable. The inverter is about 90% efficient and uses roughly 18 W itself, so the battery supplies about 240 W.</p>
+<p style="margin-bottom:0">2,250 ÷ 240 ≈ <strong>9.4 hours</strong>. A tubular battery of the same size should only use about half, so it gives roughly half the time.</p>
+</div>
+
+<h2>Step 4: Size the solar panels</h2>
+<p>Panels need to put back what you use. Take the daily energy of your backed-up appliances, divide by your peak sun hours times about 0.8 for losses, and add a margin for dull days.</p>
+<p>Peak sun hours used by StayOn: Port Harcourt 4.0, Lagos 4.3, Ibadan 4.6, Enugu 4.8, Abuja 5.4, Kaduna 5.8, Kano 6.1, Maiduguri 6.3. In Lagos, one 550 W panel gives roughly 1.9 kWh on a typical day. Harmattan haze and rainy days give less.</p>
+
+<h2>What some common homes would need</h2>
+<p>These come from StayOn for a home in Lagos that gets about 8 hours of NEPA a day. They start from a full battery at 6 pm and are checked by running the night minute by minute.</p>
+<div class="tw ex"><table>
+<thead><tr><th>Home</th><th>Backup wanted</th><th>Suggested system</th><th>Estimated installed price</th></tr></thead>
+<tbody>
+<tr><td>Five LED bulbs, a standing fan, two phone chargers and a router</td><td data-l="Backup">8 hours</td><td data-l="System">1 kVA, 2 kWh lithium, one 550 W panel</td><td data-l="Price" class="n">about ₦1.1 million</td></tr>
+<tr><td>Chest freezer for a small shop, three bulbs and a phone charger</td><td data-l="Backup">8 hours</td><td data-l="System">1 kVA, 1.2 kWh lithium, one 550 W panel</td><td data-l="Price" class="n">about ₦0.8 million</td></tr>
+<tr><td>Fridge, TV, decoder, two standing fans, six bulbs, two phone chargers</td><td data-l="Backup">8 hours</td><td data-l="System">1 kVA, 3.5 kWh lithium, two 550 W panels</td><td data-l="Price" class="n">about ₦1.9 million</td></tr>
+<tr><td>The same family home</td><td data-l="Backup">12 hours</td><td data-l="System">1 kVA, 5 kWh lithium, three 550 W panels</td><td data-l="Price" class="n">about ₦2.6 million</td></tr>
+<tr><td>Working from home: laptop, desktop and monitor, router, fan, four bulbs, phone charger, fridge</td><td data-l="Backup">8 hours</td><td data-l="System">1 kVA, 2 kWh lithium, one 550 W panel</td><td data-l="Price" class="n">about ₦1.1 million</td></tr>
+</tbody></table></div>
+<p class="note">Prices are estimates from typical December 2026 market prices, including about 20% for installation, mounting and cables. They are not quotations. Prices move quickly, so check current prices with an installer, and you can change every price in StayOn.</p>
+
+<h2>Why quotes for the same house differ</h2>
+<p>Most differences come from assumptions nobody writes down: which appliances stay on, for how many hours, how much of the battery may be used, how much sun to expect, and how much margin to add. When you compare quotes, ask each installer for those five things. StayOn shows all of them, so you can see where a recommendation comes from.</p>
+
+<h2>Questions people ask</h2>
+<details><summary>What size inverter do I need for a fridge?</summary><p>For a typical fridge with lights, a TV and fans, 1 kVA is usually enough, because it handles the short surge when the fridge motor starts. A large double-door fridge, or several fridges and freezers, may need more.</p></details>
+<details><summary>Lithium or tubular battery?</summary><p>Tubular batteries cost less to buy, but you should only use about half of what they hold and they charge less efficiently. Lithium costs more but lets you use about 90%, so you need a smaller one for the same hours. StayOn lets you compare both.</p></details>
+<details><summary>Can solar run my air conditioner?</summary><p>It can, but an air conditioner alone can use more than everything else in a typical home put together, so it needs a much bigger and more expensive system. Most home systems leave it on NEPA or the generator.</p></details>
+<details><summary>Is solar cheaper than running a generator?</summary><p>Often, over time. StayOn compares the system price with the petrol a generator would burn for the same hours and shows roughly when the system pays for itself. The answer depends on your petrol price, your NEPA hours and how much you back up.</p></details>
+<details><summary>Will it lower my NEPA bill?</summary><p>Not always. If the system charges its battery from NEPA so it is full when the light goes, you may use a little more NEPA, but that replaces petrol, which costs far more per unit. Solar panels reduce what you take from NEPA during the day.</p></details>
+
+<div class="end">
+<h2>Work it out for your own home</h2>
+<p>Pick your appliances, tell StayOn how much light you get and how long you need backup. It suggests a system, shows the cost against petrol, and lets you take light and watch what stays on.</p>
+<a class="cta" href="../">Plan my system, free</a>
+</div>
+
+<p class="note" style="margin-top:28px">This guide gives planning estimates, not a wiring design or a quotation. Wiring and installation are a job for a qualified electrician or installer.</p>
+</main>
+<footer><div class="w">Made by <a href="https://oluwadamilare.dev">Oluwadamilare Oyediran</a>, a data scientist in Lagos, because the solar quotes he got did not agree. <a href="../">StayOn home power planner</a></div></footer>
+<script src="../config.js"></script>
+<script src="../analytics.js"></script>
+</body>
+</html>

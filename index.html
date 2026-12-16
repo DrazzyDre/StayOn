@@ -1,9 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-NG">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StayOn home power simulator</title>
+<title>StayOn: free solar and inverter size calculator for Nigeria</title>
+<meta name="description" content="Pick your appliances and NEPA hours. StayOn suggests the inverter, battery and solar panels, compares the cost with petrol, and shows what stays on. Free.">
+<link rel="canonical" href="https://stayon.oluwadamilare.dev/">
+<meta name="theme-color" content="#13242e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StayOn">
+<meta property="og:title" content="StayOn: how much solar does your home really need?">
+<meta property="og:description" content="Answer a few questions about your appliances and NEPA hours. Get a solar, inverter and battery plan with costs, then take light and watch what stays on.">
+<meta property="og:url" content="https://stayon.oluwadamilare.dev/">
+<meta property="og:image" content="https://stayon.oluwadamilare.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="StayOn on a phone, showing a solar plan and what stays on when NEPA goes off">
+<meta property="og:locale" content="en_NG">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"StayOn","url":"https://stayon.oluwadamilare.dev/","description":"A free planner for Nigerian homes. It sizes an inverter, battery and solar panels from the appliances you want to keep on during power outages, estimates the cost against running a petrol generator, and simulates what stays on when NEPA goes off.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (runs in a web browser)","inLanguage":"en-NG","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"NGN"},"audience":{"@type":"Audience","geographicArea":{"@type":"Country","name":"Nigeria"}},"author":{"@type":"Person","name":"Oluwadamilare Oyediran","url":"https://oluwadamilare.dev"},"featureList":["Suggests inverter, battery and solar panel sizes from your appliances","Estimates installed cost and compares it with petrol","Estimates NEPA units by state, distribution company and band","Simulates battery backup time and what trips"]}
+</script>
 <meta name="claude:search" content="StayOn is an interactive simulator for Nigerian homes with NEPA, a generator, solar panels, an inverter and a battery. Viewers switch appliances and supplies on and off, move the clock, and see in plain language what stays on, what trips and why, with a battery countdown, 24-hour forecast, running costs and editable assumptions. Light technical house drawing with coloured cable routes; a solar and inverter sizing and outage planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
@@ -646,6 +665,7 @@ body.fabOn .toast{bottom:84px}
 .note h3{font-size:17px;font-weight:800;margin-bottom:6px}
 .note p{margin:0;font-size:15px}
 footer{padding:30px 0 96px;color:var(--mute);font-size:14px}
+footer .fg{margin:0 0 8px;font-size:15px;font-weight:700}footer .fg a{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#13242e;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:80;max-width:min(92vw,520px);opacity:0;pointer-events:none;transition:opacity .25s}
 .toast.show{opacity:1}
 .modal{position:fixed;inset:0;background:rgba(10,20,28,.6);z-index:90;display:none;align-items:center;justify-content:center;padding:16px}
@@ -667,7 +687,8 @@ footer{padding:30px 0 96px;color:var(--mute);font-size:14px}
   </div>
  </div>
 </section>
-<footer><div class="wrap">StayOn is a planning tool with estimated figures, not a wiring design or a quotation. Wiring is a job for a qualified electrician. More detail is under More.</div></footer>
+<footer><div class="wrap"><p class="fg"><a href="how-much-solar-do-i-need/">How much solar do I need? A plain guide to sizing</a></p>StayOn is a planning tool with estimated figures, not a wiring design or a quotation. Wiring is a job for a qualified electrician. More detail is under More.</div></footer>
+<noscript><div class="wrap" style="padding:20px 16px"><h1>StayOn: solar, inverter and battery size calculator for Nigerian homes</h1><p>StayOn needs JavaScript to run. It asks which appliances you want to keep on when NEPA goes off, suggests an inverter, battery and solar panels, and compares the cost with petrol. You can read <a href="how-much-solar-do-i-need/">the plain guide to sizing solar for a Nigerian home</a> without it.</p></div></noscript>
 <div class="fab" id="fab" aria-label="Quick switches"><span id="fabS"><b></b></span><button class="solid" id="fNepa">Take light</button><button id="fGen">Start generator</button></div>
 <div id="wiz"></div>
 <div class="toast" id="toast" role="status"></div>
