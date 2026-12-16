@@ -413,8 +413,10 @@ for(const g of['e','h']){
 
 /* ---------- switches ---------- */
 function stopTimetable(){if(C.grid.follow){C.grid.follow=false;save();if(document.body.dataset.tab!=='run')toast('NEPA timetable paused because you switched by hand.');for(const h of App.hooks.config)h()}}
+/* starting a generator with an empty tank fills it first, as anyone would, instead of refusing */
+function refill(){S.fuel=C.gen.tank;S.genTrip=0;note('info',`Generator tank refilled (${C.gen.tank} L).`);toast('Tank was empty, so it was refilled. Generator started.')}
 function manual(k,v){
- if(k==='gen'&&v&&S.fuel<=0){toast('The generator tank is empty. Refill it first.');return}
+ if(k==='gen'&&v&&S.fuel<=0)refill();
  if(['nepa','gen','co1'].includes(k))stopTimetable();
  if(k==='gen'&&v)S.genTrip=0;
  const was=S[k];S[k]=v;
@@ -448,7 +450,7 @@ $('btnNepa').addEventListener('click',()=>{clearScen();manual('nepa',S.nepa?0:1)
 $('btnGen').addEventListener('click',()=>{
  clearScen();
  if(S.gen){manual('gen',0);if(S.co1==='GEN')manual('co1','NEPA')}
- else{if(S.fuel<=0){toast('The generator tank is empty. Refill it first.');return}manual('gen',1);if(S.co1!=='GEN'){manual('co1','OFF');manual('co1','GEN')}}
+ else{if(S.fuel<=0)refill();manual('gen',1);if(S.co1!=='GEN'){manual('co1','OFF');manual('co1','GEN')}}
 });
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-dev]'),dv=b&&byId(b.dataset.dev);if(dv){clearScen();toggleDev(dv)}});
 for(const[a,b]of[['dNepa','btnNepa'],['fNepa','btnNepa'],['dGen','btnGen'],['fGen','btnGen']])$(a).addEventListener('click',()=>$(b).click());
