@@ -74,7 +74,7 @@ function guard(C){
  return C;
 }
 let store={};try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-const App=window.App={E,ICON,SYS,HOMES,hooks:{render:[],config:[]},edited:store.edited&&typeof store.edited==='object'?store.edited:{},sys:SYS[store.sys]?store.sys:'ps'};
+const App=window.App={E,ICON,SYS,HOMES,hooks:{render:[],config:[],fast:[]},edited:store.edited&&typeof store.edited==='object'?store.edited:{},sys:SYS[store.sys]?store.sys:'ps'};
 App.C=guard(merge(E.defaults(),store.C));
 App.S=E.init(App.C);
 let C=App.C,S=App.S,F=null,speed=1,sig='',SL={},dirty=true,proj={h:Infinity,why:'ok',end:Infinity},projAt=0,active=null,timers=[];
@@ -221,7 +221,7 @@ function renderSlow(){
  /* switches */
  for(const seg of document.querySelectorAll('.seg'))for(const b of seg.children)b.setAttribute('aria-pressed',String(b.dataset.v)===String(S[seg.dataset.k]));
  for(const b of $('spd').children)b.setAttribute('aria-pressed',+b.dataset.v===speed);
- $('spdN').textContent={0:'Paused: nothing changes until you pick a speed.',1:'Normal: one second is one second.',60:'Fast: a minute passes every second.',600:'Faster: ten minutes pass every second.',3600:'Fastest: an hour passes every second.'}[speed];
+ $('spdN').textContent={0:'Paused: nothing changes until you pick a speed.',1:'Normal: one second is one second.',60:'Fast: a minute passes every second.',600:'Faster: ten minutes pass every second.',1200:'Speeded up: twenty minutes pass every second.',3600:'Fastest: an hour passes every second.'}[speed];
  renderFlow();
  for(const b of document.querySelectorAll('.dv .sw')){const dv=byId(b.closest('.dv').dataset.id);if(dv)b.setAttribute('aria-checked',!!dv.on)}
  const eP=C.dev.reduce((a,d)=>a+(d.g==='e'&&d.on?d.w*d.q:0),0),eA=C.dev.reduce((a,d)=>a+(d.g==='e'?E.avgW(d):0),0),hP=C.dev.reduce((a,d)=>a+(d.g==='h'&&d.on?d.w*d.q:0),0);
@@ -252,7 +252,7 @@ function renderFast(){
  let lab,big,sub='',tone='',txt=true;
  const T=(v,why)=>{if(why==='overload'||why==='surge'){tone='bad';return'Would trip'}if(why==='noload')return'No load';if(!isFinite(v))return'More than 36 h';txt=false;return hms(v)};
  const chg=tFull==null||soc>=99.5?'':isFinite(tFull)?` The battery is taking in ${W(F.net)} right now and should be full by about ${E.hhmm(proj.full)} (in ${hm(tFull)}).`:` The battery is taking in ${W(F.net)} right now, but will not reach full in the next 24 hours as things stand.`;
- const until=()=>isFinite(proj.end)?`Until about ${E.hhmm(proj.end)}${Math.floor(proj.end/86400)>Math.floor(S.t/86400)?' tomorrow':''} on the simulator clock, when ${proj.why==='lowbatt'?'the battery reaches its protection level':'a start-up surge or overload would trip the inverter'}.`:'The sun and battery can carry this load through the next day and a half.';
+ const dd=isFinite(proj.end)?Math.floor(proj.end/86400)-Math.floor(S.t/86400):0,until=()=>isFinite(proj.end)?`Until about ${E.hhmm(proj.end)}${dd===1?' tomorrow':dd===2?' the day after tomorrow':dd>2?' in '+dd+' days':''} on the simulator clock, when ${proj.why==='lowbatt'?'the battery reaches its protection level':'a start-up surge or overload would trip the inverter'}.`:'The sun and battery can carry this load through the next day and a half.';
  if(!S.inv){lab='Inverter';big='Switched off';sub='No backup while it is off.'}
  else if(S.trip){lab='Inverter';big='Tripped';tone='bad';sub='Switch something off, then press Reset the inverter.'}
  else if(F.from==='INV'){lab='Your chosen appliances stay on for';big=T(left,isFinite(left)?'':proj.why==='ok'?'':proj.why);tone=soc<25&&isFinite(left)?'warn':tone;sub=until()+chg}
@@ -284,6 +284,7 @@ function renderFast(){
   if(dv.surge>1)t+=` · needs about ${W(dv.w*dv.q*dv.surge)} for an instant to start`;
   row.querySelector('.dvt').textContent=t;
  }
+ for(const h of App.hooks.fast)h();
 }
 /* ---------- simple view: who is feeding the house, the battery, and big tappable appliances ---------- */
 const SVGI={nepa:'<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 5v35M9 12h26M13 20h18" stroke="#8a6a48" stroke-width="3.5" stroke-linecap="round"/><circle cx="9" cy="12" r="3" fill="#5fae9a"/><circle cx="35" cy="12" r="3" fill="#5fae9a"/></svg>',
@@ -315,6 +316,13 @@ function renderFlow(){
 }
 function refresh(){F=E.settle(S,C);dirty=true;project();renderSlow()}
 App.refresh=refresh;
+/* the Try it screen reads the live state and acts through these */
+App.live=()=>({F,proj,speed,S,C});
+App.headline=()=>F?headline():null;
+App.setSpeed=v=>{speed=v;renderSlow()};
+App.act={nepa:()=>{clearScen();manual('nepa',S.nepa?0:1)},gen:()=>$('btnGen').click(),reset:()=>$('btnReset').click(),
+ dev:id=>{const dv=byId(id);if(dv){clearScen();toggleDev(dv)}},
+ wx:()=>{C.env.weather=WX[(WX.indexOf(C.env.weather)+1)%4];App.edited['env.weather']=1;toast('Weather: '+E.WEATHER[C.env.weather].n);App.configChanged()}};
 function project(){
  const b=E.backup(S,C),from=F&&F.from,end=from==='INV'&&isFinite(b.h)?S.t+b.h*3600:Infinity;
  /* time to full follows the sun's curve through the day, not the charging rate of this instant */
@@ -392,7 +400,7 @@ for(const g of['e','h']){
 }
 
 /* ---------- switches ---------- */
-function stopTimetable(){if(C.grid.follow){C.grid.follow=false;save();toast('NEPA timetable paused because you switched by hand.');for(const h of App.hooks.config)h()}}
+function stopTimetable(){if(C.grid.follow){C.grid.follow=false;save();if(document.body.dataset.tab!=='run')toast('NEPA timetable paused because you switched by hand.');for(const h of App.hooks.config)h()}}
 function manual(k,v){
  if(k==='gen'&&v&&S.fuel<=0){toast('The generator tank is empty. Refill it first.');return}
  if(['nepa','gen','co1'].includes(k))stopTimetable();
@@ -568,13 +576,15 @@ $('prt').onclick=()=>{try{window.print()}catch(e){}if(!alone)toast("If no print 
 
 /* simple view by default; the technical panels sit behind one switch */
 /* ---------- tabs ---------- */
-const TAB={plan:'plan',running:'run',day:'day',more:'more'},HASH={plan:'plan',run:'running',day:'day',more:'more'};
+const TAB={plan:'plan',running:'run',tryit:'run',day:'more',details:'more',more:'more'},HASH={plan:'plan',run:'try-it',more:'details'};
 App.go=function(t,quiet){
  if(!HASH[t])t='run';document.body.dataset.tab=t;
  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===t);
+ $('detBtn').textContent=t==='more'?'Back to Try it':'Details';
  if(!quiet){try{if(location.hash.slice(1)!==HASH[t])history.replaceState(null,'','#'+HASH[t])}catch(e){try{location.hash=HASH[t]}catch(e2){}}window.scrollTo(0,0)}
 };
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)App.go(b.dataset.t)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='q'){if(App.openQuestions)App.openQuestions()}else App.go(b.dataset.t)});
+$('detBtn').addEventListener('click',()=>App.go(document.body.dataset.tab==='more'?'run':'more'));
 addEventListener('hashchange',()=>{const t=TAB[location.hash.slice(1)];if(t&&t!==document.body.dataset.tab)App.go(t,true)});
 App.go(TAB[location.hash.slice(1)]||'run',true);
 /* ---------- simple view or full drawing ---------- */
@@ -587,7 +597,7 @@ $('flow').addEventListener('click',e=>{
  else if(t.dataset.act==='wx'){C.env.weather=WX[(WX.indexOf(C.env.weather)+1)%4];toast('Weather: '+E.WEATHER[C.env.weather].n);App.configChanged()}
 });
 loadSim();addEventListener('pagehide',saveSim);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSim()});
-App.setView(store.view||(innerWidth<760?'flow':'full'));
+App.setView('full');
 try{if(!localStorage.getItem(SKEY)){const d=new Date();S.t=d.getHours()*3600+d.getMinutes()*60}}catch(e){}
 renderDevs();buildDia();runTests();refresh();
 })();

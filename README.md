@@ -18,6 +18,7 @@ Open `index.html` in a browser, or copy the folder to any web host. It is plain 
 |---|---|
 | `index.html` | Page, styles and the house drawing |
 | `engine.js` | The simulation model. Pure JavaScript, no DOM |
+| `try.js` | The Try it screen: the house, the battery ring and the big switches |
 | `app.js` | Drawing, status, switches, appliances, situations |
 | `settings.js` | Settings and assumptions, with provenance tags and resets |
 | `forecast.js` | 24-hour forecast, costs and suggestions |

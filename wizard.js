@@ -123,45 +123,62 @@ function push(C,devs){
 }
 const kv=k=>k+' kVA',kw=k=>k+' kWh',sysT=s=>`${kv(s.kva)}, ${kw(s.kwh)} of ${s.chem==='tub'?'tubular':'lithium'} battery and ${s.panels} panel${s.panels>1?'s':''} of ${s.pw} W`;
 function render(){
- const P=$('plan');if(!plan){P.innerHTML=`<div class="card pl"><h2>Find the system that fits your home</h2><p>Answer four short questions about your appliances, your NEPA supply and how long you want power to last. You get a recommended size, an estimated price and how it compares with buying petrol.</p><div class="pla"><button class="btn wzgo" data-wz="1">Start the questions</button><button class="btn" data-sim="1">Just show me the demo</button></div></div>`;return}
- if(plan.none){P.innerHTML=`<div class="card pl"><h2>Your plan</h2><p>You have not chosen any appliance to keep on when NEPA is off, so there is nothing for a battery to do yet.</p><button class="btn" data-wz="1">Change my answers</button></div>`;return}
- const{sys,rec,b,sun,ok,ess,heavy,cost,petrol,nepaM,month,be,lpd,genH,T,g0,g1}=plan,goalT=a.goal>=24?'all day and night':'for '+a.goal+' hours',own=a.mode==='own',c=rec.calc;
- const lastT=a.goal>=24?(!isFinite(b.h)?'right through, day after day, on a typical day\'s sun':b.h<=0?'no time at all: it would trip or cut out at once':'for about '+hm(b.h)):(b.h<=0?'no time at all: it would trip or cut out at once':!isFinite(b.h)?'for more than three days on the battery alone':'for about '+hm(b.h)+' on the battery alone')+(b.h>0&&isFinite(b.h)?(!isFinite(sun.h)?'. With a typical day\'s sun it then carries on day after day':sun.h>b.h+1?'. A typical day\'s sun stretches that to about '+hm(sun.h):''):'');
+ const P=$('plan');
+ if(!plan){P.innerHTML=`<div class="pl"><div class="ph"><h2>How much solar does your home need?</h2><p>Four quick questions about your appliances and your light. You get a system that fits, what it costs, and how it compares with buying petrol.</p><div class="pla"><button class="btn" style="background:var(--sun);border-color:var(--sun);color:var(--ink)" data-wz="1">Start the questions</button></div></div></div>`;return}
+ if(plan.none){P.innerHTML=`<div class="pl"><div class="ph"><h2>Pick what must stay on</h2><p>None of your appliances is set to stay on when NEPA goes off, so there is nothing for a battery to do yet.</p><div class="pla"><button class="btn" style="background:var(--sun);border-color:var(--sun);color:var(--ink)" data-wz="1">Change my answers</button></div></div></div>`;return}
+ const{sys,rec,b,sun,ok,ess,heavy,cost,petrol,nepaM,month,be,lpd,genH,T,g0,g1}=plan,own=a.mode==='own',c=rec.calc;
+ const goalT=a.goal>=24?'all day and night':a.goal+' hours without NEPA';
+ const nm=d=>{let x=d.n.split(' (')[0];x=/^[A-Z]{2}/.test(x)?x:x[0].toLowerCase()+x.slice(1);return d.q>1?d.q+' '+(x.endsWith('s')?x:x+'s'):x};
+ const names=ess.map(nm),list=names.length>4?names.slice(0,3).join(', ')+' and '+(names.length-3)+' more':names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
+ const lastT=b.h<=0?'It would trip or cut out at once.':!isFinite(b.h)?(a.goal>=24?'Keeps going day after day on a typical day’s sun.':'Lasts more than three days on its own.'):'Lasts about '+hm(b.h)+' on its own from 6 pm.';
+ const st=esc(STATES[a.st][0]),sunOK=!isFinite(sun.h);
+ const M=v=>v>=1e6?'₦'+(v/1e6).toFixed(1)+'m':'₦'+Math.round(v/1e4)*10+'k',lo=M(cost.total*.9),hi=M(cost.total*1.15);
+ const be2=isFinite(be)?(be<24?Math.ceil(be)+' months':(be/12).toFixed(1)+' years'):null;
+ const ic={inv:'<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="28" height="28" rx="6" fill="#ffc83d"/><path d="M21 11l-7 10h5l-2 8 8-11h-5z" fill="#1b2150"/></svg>',
+  bat:'<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="9" width="24" height="26" rx="5" fill="none" stroke="#ffc83d" stroke-width="3"/><rect x="15" y="5" width="10" height="5" rx="2" fill="#ffc83d"/><rect x="12" y="20" width="16" height="11" rx="2" fill="#ffc83d"/></svg>',
+  pv:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 30l6-18h22l-6 18z" fill="none" stroke="#ffc83d" stroke-width="3" stroke-linejoin="round"/><path d="M15 12l-3 18M25 12l-3 18M9 21h22" stroke="#ffc83d" stroke-width="2"/></svg>'};
  const five=month*60,row=(l,v,s)=>`<div class="plr"><span>${l}<small>${s}</small></span><i><u style="width:${Math.round(v/cost.total*100)}%"></u></i><b>${naira(v)}</b></div>`;
- P.innerHTML=`<div class="card pl">
- <h2>${ok?`${own?'Your system':'This system'} keeps your ${ess.length} chosen appliance${ess.length>1?'s':''} on ${goalT}`:`${own?'This system':'Even the largest home system here'} falls short of your goal`}</h2>
- <p>${own?'The system you chose':'Recommended for your answers'}, checked in the simulator: with a full battery at 6 pm, no NEPA and no generator, your appliances stay on ${lastT}.${ok?'':' Your goal was '+goalT+'.'}</p>
- <div class="plg">
-  <div><span>Can run at once</span><b>${W(sys.kva*800)}</b><small>(inverter: ${kv(sys.kva)})</small></div>
-  <div><span>Can store</span><b>${sys.kwh} units</b><small>(battery: ${kw(sys.kwh)}, ${sys.chem==='tub'?'tubular':'lithium'})</small></div>
-  <div><span>Solar panels</span><b>${sys.panels} panel${sys.panels>1?'s':''}</b><small>(${sys.pw} W each, ${W(sys.panels*sys.pw)} in all)</small></div>
-  <div><span>Estimated price, installed</span><b>${naira(cost.total)}</b><small>an estimate, not a quote</small></div>
+ P.innerHTML=`<div class="pl">
+ <div class="ph">
+  <h2>${ok?`This keeps your ${esc(list)} on for <em>${goalT}</em>.`:`${own?'This system':'Even the largest home system here'} falls short of ${goalT}.`}</h2>
+  ${own?'<p>The system you were quoted, checked in the simulator.</p>':''}
+  <div class="pt">
+   <div>${ic.inv}<b>${kv(sys.kva)} inverter</b><span>Runs up to ${W(sys.kva*800)} at once. Everything you ticked needs ${W(c.peak)}.</span></div>
+   <div>${ic.bat}<b>${kw(sys.kwh)} ${sys.chem==='tub'?'tubular':'lithium'} battery</b><span>${lastT}</span></div>
+   <div>${ic.pv}<b>${sys.panels} solar panel${sys.panels>1?'s':''}</b><span>${sys.pw} W each. ${sunOK?'Enough to refill the battery on a typical day in '+st+'.':'Helps refill the battery each day.'}</span></div>
+  </div>
+  <div class="pp"><b>${lo} to ${hi}</b><span>estimated, installed. Not a quote.</span></div>
+  ${own&&!ok?`<p class="plw">To reach your goal, the simulator suggests ${sysT(rec)}, about ${naira(parts(rec).total)}. <button class="btn" data-rec="1">Use that instead</button></p>`:''}
+  ${rec.big?'<p class="plw">What you want kept on needs more than a 10 kVA inverter. Taking the heaviest things off the battery cuts the cost sharply.</p>':''}
  </div>
- ${own&&!ok?`<p class="plw">To meet your goal, the simulator suggests ${sysT(rec)}, about ${naira(parts(rec).total)}. <button class="btn" data-rec="1">Use that instead</button></p>`:''}
- ${rec.big?'<p class="plw">The appliances you want kept on need more than a 10 kVA inverter. Taking the heaviest ones off the battery will cut the cost sharply.</p>':''}
- ${heavy.length?`<p class="pls"><b>Not on the battery:</b> ${heavy.map(d=>esc(d.n)).join(', ')}. ${heavy.length>1?'These run':'It runs'} only when NEPA or the generator is on.</p>`:''}
- <details class="plp"><summary>Where these sizes come from</summary><ol class="plo">
-  <li><b>Inverter.</b> Everything you ticked, running at the same moment, draws ${W(c.peak)}, and the biggest motor start-up pushes that to about ${W(c.peak+c.extra)} for an instant. The inverter must cover the steady figure with 25% to spare and the start-up figure within twice its rating. The smallest standard size that does both is ${kv(rec.kva)}, about ${W(rec.kva*800)}.</li>
-  <li><b>Battery.</b> From 6 pm your ticked appliances use about ${kwhT(c.eN)} over ${c.dark} hours${a.goal>=24?' of darkness, which the battery must bridge':''}. Adding the inverter's losses and standby, and using only 90% of a lithium battery, that calls for ${kwhT(c.batNeed)}. The next standard size up is ${kw(BAT.find(x=>x*1000>=c.batNeed)||BAT[BAT.length-1])}.</li>
-  <li><b>Panels.</b> The panels must put back about ${kwhT(c.pvNeed)} a day. ${esc(STATES[a.st][0])} is taken as ${c.psh} peak sun hours a day, with 80% system efficiency and a 15% margin, which works out at ${Math.max(1,Math.ceil(c.pvNeed/(c.psh*.8)*1.15/rec.pw))} panel${Math.ceil(c.pvNeed/(c.psh*.8)*1.15/rec.pw)>1?'s':''} of ${rec.pw} W.</li>
-  <li><b>Check.</b> The simulator then runs that system minute by minute from 6 pm with no NEPA and no generator. ${c.bumps?`It fell short ${c.bumps} time${c.bumps>1?'s':''}, so the size was stepped up to ${sysT(rec)}.`:'It passed first time.'}</li>
- </ol><p class="pls">Appliance watts, run times, start-up surges and sun hours are typical figures unless you typed your own. An installer's site survey should replace all of them before you buy.</p></details>
- <h3>What it would cost</h3>
- <div class="plb">${row('Inverter, the box that turns battery power into house power',cost.inv,'('+kv(sys.kva)+')')}${row('Battery',cost.bat,'('+kw(sys.kwh)+(sys.chem==='tub'?', tubular)':', lithium)'))}${row('Solar panels',cost.pan,'('+sys.panels+' × '+sys.pw+' W)')}${row('Installation, mounting and cables',cost.inst,a.prices.inst+'% of the equipment')}<div class="plr tot"><span>Total, estimated</span><i></i><b>${naira(cost.total)}</b></div></div>
- <h3>What it would save</h3>
- <p>${genH>0?(plan.auto?`To keep the same appliances on for the ${genH} hour${genH===1?'':'s'} a day NEPA does not cover, ${a.gen==='none'?'a medium generator (assumed, as you have none)':'a '+({s:'small',m:'medium',l:'large'}[a.gen]||'medium')+' generator'} would burn about ${lpd.toFixed(1)} litres a day. `:`You run your generator about ${genH} hour${genH===1?'':'s'} a day. For these appliances that is about ${lpd.toFixed(1)} litres of petrol a day. `):'There are no generator hours to replace. '}Your NEPA units are priced for ${esc(T.disco)}, Band ${T.band}: ₦${T.rate.toFixed(2)} a unit before VAT (${T.src}; check your bill).</p>
+ ${month>0?`<p class="ps">Compared with ${a.gen==='none'?'running a generator':'your generator'} for the same hours, it saves about <b>${naira(Math.round(month/1000)*1000)} a month</b>${be2?` and pays for itself in about <b>${be2}</b>`:''}.</p>`:`<p class="ps">On these figures it does not save money each month, but it keeps your appliances on when the light goes.</p>`}
+ ${heavy.length?`<p class="ps" style="font-size:15.5px;color:var(--mute)">Not on the battery: ${heavy.map(d=>esc(d.n)).join(', ')}. ${heavy.length>1?'They run':'It runs'} only on NEPA or the generator.</p>`:''}
+ <div class="pla"><button class="btn wzgo" data-sim="1">Try it: take light</button><a class="btn" id="plWa" target="_blank" rel="noopener">Send on WhatsApp</a></div>
+ <div class="pdx">
+ <details class="plp"><summary>What the price includes</summary><div class="plb">${row('Inverter',cost.inv,'('+kv(sys.kva)+')')}${row('Battery',cost.bat,'('+kw(sys.kwh)+(sys.chem==='tub'?', tubular)':', lithium)'))}${row('Solar panels',cost.pan,'('+sys.panels+' × '+sys.pw+' W)')}${row('Installation, mounting and cables',cost.inst,a.prices.inst+'% of the equipment')}<div class="plr tot"><span>Total, estimated</span><i></i><b>${naira(cost.total)}</b></div></div>
+ <p class="pls">The range above runs from 10% below to 15% above this total, because real quotes vary. Change any price under "Prices used".</p></details>
+ <details class="plp"><summary>How the savings work</summary>
+ <p>${genH>0?(plan.auto?`To keep the same appliances on for the ${genH} hour${genH===1?'':'s'} a day NEPA does not cover, ${a.gen==='none'?'a medium generator (assumed, as you have none)':'a '+({s:'small',m:'medium',l:'large'}[a.gen]||'medium')+' generator'} would burn about ${lpd.toFixed(1)} litres a day.`:`You run your generator about ${genH} hour${genH===1?'':'s'} a day. For these appliances that is about ${lpd.toFixed(1)} litres a day.`):'With your answers, no generator hours are replaced.'} Your NEPA units are priced for ${esc(T.disco)}, Band ${T.band}: ₦${T.rate.toFixed(2)} a unit before VAT (${T.src}).</p>
  <div class="plg">
   <div><span>${a.gen==='none'?'Petrol a generator would need':'Petrol not bought'}</span><b>${naira(petrol)}</b><small>a month, at ${naira(A.C.gen.price)} a litre</small></div>
   <div><span>NEPA units</span><b>${nepaM>=0?naira(nepaM)+' less':naira(-nepaM)+' more'}</b><small>a month: ${(g0/1000).toFixed(1)} units a day now, ${(g1/1000).toFixed(1)} with the system</small></div>
-  <div><span>Pays for itself in</span><b>${isFinite(be)?(be<24?Math.ceil(be)+' months':(be/12).toFixed(1)+' years'):'—'}</b><small>${month>0?naira(month)+' saved a month':'no monthly saving on these figures'}</small></div>
+  <div><span>Pays for itself in</span><b>${be2||'—'}</b><small>${month>0?naira(month)+' saved a month':'no monthly saving on these figures'}</small></div>
   <div><span>After 5 years</span><b>${five>=cost.total?naira(five-cost.total)+' ahead':naira(cost.total-five)+' behind'}</b><small>savings against the system price</small></div>
  </div>
  ${nepaM<0?'<p class="pls">NEPA use goes up because the battery is topped up from NEPA so that it is full when the light goes. That energy replaces petrol, which costs far more per unit.</p>':''}
  ${month>0?`<div class="plc"><svg id="plS" role="img" tabindex="0" aria-label="Running total of petrol and NEPA savings against the one-off system price over five years"></svg><div class="tip" id="plTip"></div></div>
  <div class="fkey"><span><i style="--c:var(--c1)"></i>Petrol and NEPA savings, running total</span><span><i style="--c:var(--c2)"></i>Solar system, paid once</span></div>`:''}
- <details class="plp"><summary>Prices used. They are estimates: put in your own quotes</summary><div class="plpr">${Object.keys(PL).map(k=>`<label>${PL[k]}<input type="number" inputmode="decimal" min="0" data-pr="${k}" value="${a.prices[k]}"></label>`).join('')}<label>Petrol, per litre (₦)<input type="number" inputmode="decimal" min="0" data-pr="petrol" value="${A.C.gen.price}"></label><label>NEPA, per unit before VAT (₦)<input type="number" inputmode="decimal" min="0" data-pr="nepa" value="${T.rate}"></label></div>
+ </details>
+ <details class="plp"><summary>Where these sizes come from</summary><ol class="plo">
+  <li><b>Inverter.</b> Everything you ticked, running at the same moment, draws ${W(c.peak)}, and the biggest motor start-up pushes that to about ${W(c.peak+c.extra)} for an instant. The inverter must cover the steady figure with 25% to spare and the start-up figure within twice its rating. The smallest standard size that does both is ${kv(rec.kva)}, about ${W(rec.kva*800)}.</li>
+  <li><b>Battery.</b> From 6 pm your ticked appliances use about ${kwhT(c.eN)} over ${c.dark} hours${a.goal>=24?' of darkness, which the battery must bridge':''}. Adding the inverter's losses and standby, and using only 90% of a lithium battery, that calls for ${kwhT(c.batNeed)}. The next standard size up is ${kw(BAT.find(x=>x*1000>=c.batNeed)||BAT[BAT.length-1])}.</li>
+  <li><b>Panels.</b> The panels must put back about ${kwhT(c.pvNeed)} a day. ${st} is taken as ${c.psh} peak sun hours a day, with 80% system efficiency and a 15% margin, which works out at ${Math.max(1,Math.ceil(c.pvNeed/(c.psh*.8)*1.15/rec.pw))} panel${Math.ceil(c.pvNeed/(c.psh*.8)*1.15/rec.pw)>1?'s':''} of ${rec.pw} W.</li>
+  <li><b>Check.</b> The simulator then runs that system minute by minute from 6 pm with no NEPA and no generator. ${c.bumps?`It fell short ${c.bumps} time${c.bumps>1?'s':''}, so the size was stepped up to ${sysT(rec)}.`:'It passed first time.'}</li>
+ </ol><p class="pls">Appliance watts, run times, start-up surges and sun hours are typical figures unless you typed your own. An installer's site survey should replace all of them before you buy.</p></details>
+ <details class="plp"><summary>Prices used. Put in your own quotes</summary><div class="plpr">${Object.keys(PL).map(k=>`<label>${PL[k]}<input type="number" inputmode="decimal" min="0" data-pr="${k}" value="${a.prices[k]}"></label>`).join('')}<label>Petrol, per litre (₦)<input type="number" inputmode="decimal" min="0" data-pr="petrol" value="${A.C.gen.price}"></label><label>NEPA, per unit before VAT (₦)<input type="number" inputmode="decimal" min="0" data-pr="nepa" value="${a.rate||T.rate}"></label></div>
  <p class="pls">Equipment prices start at mid-points of Nigerian price guides from late 2026, and a panel's price is scaled by its wattage. Battery replacement and generator repairs are not counted, and the panel count assumes the inverter's solar input can take that many. This is information to help you compare, not financial advice or a quotation.</p></details>
- <div class="pla"><button class="btn wzgo" data-sim="1">See it running</button><a class="btn" id="plWa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn" data-share="1">Copy my plan</button><button class="btn" data-wz="1">Change my answers</button></div>
+ <details class="plp"><summary>Share, change or check a quote</summary><div class="pla"><button class="btn" data-share="1">Copy my plan</button><button class="btn" data-wz="1">Change my answers</button><button class="btn" data-quote="1">Check a quote I was given</button></div></details>
+ </div>
 </div>`;
  $('plWa').href='https://wa.me/?text='+encodeURIComponent(summary());
  drawCost();
@@ -203,6 +220,7 @@ $('plan').addEventListener('pointerleave',()=>{const t=$('plTip');if(t)t.style.d
 $('plan').addEventListener('keydown',e=>{if(e.target.id==='plS'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();tip(($('plTip')._m||0)+(e.key==='ArrowRight'?3:-3))}});
 $('plan').addEventListener('click',e=>{
  if(e.target.closest('[data-wz]'))open(0);
+ else if(e.target.closest('[data-quote]')){a.mode='own';keep();open(4)}
  else if(e.target.closest('[data-rec]')){a.mode='rec';keep();build(true);A.toast('Recommended system loaded into the simulator.')}
  else if(e.target.closest('[data-sim]'))A.go('run');
  else if(e.target.closest('[data-share]')){const t=summary();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>A.toast('Plan copied. Paste it into a message.')).catch(()=>{const b=document.createElement('textarea');b.value=t;b.rows=9;b.style.cssText='width:100%;margin-top:10px;font:14px/1.4 inherit;border:1px solid var(--line);border-radius:9px;padding:8px;background:var(--bg);color:var(--ink)';e.target.closest('.pla').after(b);b.select();A.toast('Copy the text in the box.')})}
@@ -218,7 +236,7 @@ new ResizeObserver(()=>drawCost()).observe($('plan'));
 
 /* ---------- the questions ---------- */
 let step=0;
-const TITLES=['What do you have at home?','Your power situation','How long must it run without NEPA?','Which system?'];
+const TITLES=['What do you have at home?','How much light do you get?','Your generator and area','How long should it last without light?','Check a system you were quoted'];
 const opt=(v,l,cur)=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${l}</option>`;
 function itemHTML(it,i){
  const c=CAT[it.c],heavy=c&&!c[8];
@@ -239,19 +257,26 @@ function pick(key,label,list,unit,notSure,lo,hi){
  const o=a.own,typed=o[key+'T']||(o[key]>0&&!list.includes(o[key]));
  return`<label>${label}<select data-o="${key}">${notSure?opt(0,'Not sure',typed?'x':o[key]):''}${list.map(k=>opt(k,k+' '+unit,typed?'x':o[key])).join('')}${opt('x','Type the exact size',typed?'x':'')}</select></label>${typed?`<label>Type it here (${unit})<input type="number" inputmode="decimal" min="${lo}" max="${hi}" step="any" data-ot="${key}" value="${o[key]||''}"></label>`:''}`;
 }
+function tileHTML(i){
+ const c=CAT[i],it=a.items.find(x=>x.c===i),ic=A.ICON[c[1]]||A.ICON.socket;
+ return`<div class="wzp${it?' sel':''}"><button class="wza" data-add="${i}" aria-pressed="${!!it}"><svg viewBox="${ic.x-62} 772 124 108" aria-hidden="true">${ic.s}</svg><b>${c[0]}</b><small>about ${c[2].toLocaleString('en-US')} W</small></button>${it?`<span class="wzst"><button data-tq="${i}" data-d="-1" aria-label="One fewer">−</button><b>${it.q}</b><button data-tq="${i}" data-d="1" aria-label="One more">+</button></span>`:''}</div>`;
+}
+const radios=(name,list,cur)=>`<div class="wzr">${list.map(x=>`<label><input type="radio" name="${name}" value="${x[0]}"${String(cur)===String(x[0])?' checked':''}><span><b>${x[1]}</b>${x[2]?`<small>${x[2]}</small>`:''}</span></label>`).join('')}</div>`;
 function body(){
- if(step===0)return`<p>Add what you have. If you do not know the power of something, leave it on "Not sure" and a typical figure is used.</p>
- <div class="wzq">${QUICK.map(i=>`<button data-add="${i}">+ ${CAT[i][0]}</button>`).join('')}</div>
- <select id="wzAdd" aria-label="Add another appliance"><option value="">Add another appliance…</option>${CAT.map((c,i)=>opt(i,c[0],'')).join('')}<option value="x">Something else</option></select>
- <div id="wzL">${a.items.map(itemHTML).join('')||'<p class="wzn">Nothing added yet.</p>'}</div>`;
- if(step===1){const T=tariff();return`<label>How much NEPA do you usually get?<select data-a="nepa">${NEPA.map(x=>opt(x[0],x[1],a.nepa)).join('')}</select></label>
- <label>Do you run a generator?<select data-a="gen">${Object.entries(GEN).map(([k,v])=>opt(k,v[0],a.gen)).join('')}</select></label>
- ${a.gen==='none'?'':`<label>How many hours a day do you really run it?<select data-a="genH">${opt('auto','Not sure: whenever NEPA is off',a.genH)}${[1,2,3,4,5,6,8,10,12,16,20,24].map(h=>opt(h,h+(h>1?' hours':' hour'),a.genH)).join('')}</select></label>`}
- <label>Your state<select data-a="st">${STATES.map((s,i)=>opt(i,s[0],a.st)).join('')}</select></label>
- <label>Your NEPA band (printed on your bill or meter receipt)<select data-a="band">${opt('auto','Not sure: work it out from my hours',a.band)}${[...BANDS].map((b,i)=>opt(b,`Band ${b} · ${['20 hours or more','16 to 20 hours','12 to 16 hours','8 to 12 hours','4 to 8 hours'][i]}`,a.band)).join('')}</select></label>
- <p class="wzn">${esc(T.disco)}, Band ${T.band}: ₦${T.rate.toFixed(2)} a unit before VAT (${T.src}). You can correct it later. The state also sets how much sun the panels get.</p>`}
- if(step===2)return`<p>With no NEPA and no generator, how long should the appliances you ticked stay on?</p>
- <div class="wzr">${GOAL.map(g=>`<label><input type="radio" name="goal" value="${g[0]}"${+a.goal===g[0]?' checked':''}><span><b>${g[1]}</b><small>${g[2]}</small></span></label>`).join('')}</div>`;
+ if(step===0){const ev=CAT.map((c,i)=>i).filter(i=>CAT[i][8]),hv=CAT.map((c,i)=>i).filter(i=>!CAT[i][8]),open=a.items.some(it=>it.x||it.p==='own'||!CAT[it.c]);
+  return`<p>Tap what you have. Not sure how big it is? A typical size is used, and you can change it below.</p>
+ <h3 class="wzh3">Everyday things</h3><div class="wzg">${ev.map(tileHTML).join('')}</div>
+ <h3 class="wzh3">Heavy things</h3><p class="wzn">These usually stay on NEPA or the generator, because keeping them on a battery needs a much bigger system.</p><div class="wzg">${hv.map(tileHTML).join('')}</div>
+ <div><button class="btn" data-add="x">Add something else</button></div>
+ <details class="wzd"${open?' open':''}><summary>Adjust sizes, hours and what stays on (optional)</summary><div id="wzL">${a.items.map(itemHTML).join('')||'<p class="wzn">Nothing added yet.</p>'}</div></details>`}
+ if(step===1)return radios('nepa',[[0,'Almost none','Mostly darkness or the generator'],[4,'About 4 hours a day'],[8,'About 8 hours a day'],[12,'About 12 hours a day'],[18,'About 18 hours a day'],[22,'Nearly always','Band A areas often get this']],a.nepa);
+ if(step===2){const T=tariff();return`${radios('gen',Object.entries(GEN).map(([k,v])=>[k,v[0]]),a.gen)}
+ ${a.gen==='none'?'':`<label>How many hours a day do you really run it?<select data-a="genH">${opt('auto','Not sure: whenever there is no light',a.genH)}${[1,2,3,4,5,6,8,10,12,16,20,24].map(h=>opt(h,h+(h>1?' hours':' hour'),a.genH)).join('')}</select></label>`}
+ <label>Which state do you live in?<select data-a="st">${STATES.map((s,i)=>opt(i,s[0],a.st)).join('')}</select></label>
+ <p class="wzn">Your state sets how much sun your panels get and your electricity company's price per unit.</p>
+ <details class="wzd"${a.band!=='auto'?' open':''}><summary>I know my NEPA band</summary><label>Band, as printed on your bill or meter receipt<select data-a="band">${opt('auto','Not sure: work it out from my hours',a.band)}${[...BANDS].map((b,i)=>opt(b,`Band ${b} (${['20 hours or more','16 to 20 hours','12 to 16 hours','8 to 12 hours','4 to 8 hours'][i]})`,a.band)).join('')}</select></label>
+ <p class="wzn">${esc(T.disco)}, Band ${T.band}: ₦${T.rate.toFixed(2)} a unit before VAT (${T.src}).</p></details>`}
+ if(step===3)return`<p>With no NEPA and no generator, how long should the things you picked stay on?</p>${radios('goal',GOAL,a.goal)}`;
  return`<div class="wzr"><label><input type="radio" name="mode" value="rec"${a.mode!=='own'?' checked':''}><span><b>Recommend one for me</b><small>Sized from your answers and checked in the simulator</small></span></label>
  <label><input type="radio" name="mode" value="own"${a.mode==='own'?' checked':''}><span><b>I have one in mind</b><small>Test a system you own or have been quoted</small></span></label></div>
  ${a.mode==='own'?`<div class="wzf" style="margin-top:12px">
@@ -267,25 +292,26 @@ function draw(){
  if(drawing)return;drawing=1;
  const m0=$('wiz').querySelector('.wzm'),st=m0?m0.scrollTop:0;
  $('wiz').innerHTML=`<div class="wz" role="dialog" aria-modal="true" aria-labelledby="wzT"><div class="wzb">
- <div class="wzt"><small>Step ${step+1} of 4</small><h2 id="wzT">${TITLES[step]}</h2><i><u style="width:${(step+1)*25}%"></u></i></div>
+ <div class="wzt"><small>${step<4?'Question '+(step+1)+' of 4':'Optional'}</small><h2 id="wzT">${TITLES[step]}</h2><i><u style="width:${Math.min(4,step+1)*25}%"></u></i></div>
  <div class="wzm">${body()}</div>
- <div class="wzk">${step?'<button class="btn" data-go="-1">Back</button>':'<button class="btn" data-skip="1">Skip and explore the demo</button>'}<span style="flex:1"></span><button class="btn wzgo" data-go="1"${step===0&&!a.items.length?' disabled':''}>${step===3?'Show my plan':'Next'}</button></div>
+ <div class="wzk">${step?'<button class="btn" data-go="-1">Back</button>':'<button class="btn" data-skip="1">Skip, show me a demo</button>'}<span style="flex:1"></span><button class="btn wzgo" data-go="1"${step===0&&!a.items.length?' disabled':''}>${step>=3?'Show my plan':'Next'}</button></div>
  </div></div>`;
  $('wiz').querySelector('.wzm').scrollTop=st;drawing=0;
 }
 function open(s){step=s||0;draw();document.body.style.overflow='hidden'}
 function close(){$('wiz').innerHTML='';document.body.style.overflow=''}
-function add(i){if(a.items.length>=30)return;const c=CAT[i];a.items.push(c?{c:+i,q:1,p:'typ',b:!!c[8],s:c[7]}:{c:-1,n:'',q:1,p:'own',w:100,b:true,s:'all'});keep();draw();const L=$('wzL');if(L&&L.lastElementChild)L.lastElementChild.scrollIntoView({block:'nearest'})}
+function add(i){if(a.items.length>=30)return;const c=CAT[i];a.items.push(c?{c:+i,q:1,p:'typ',b:!!c[8],s:c[7]}:{c:-1,n:'',q:1,p:'own',w:100,b:true,s:'all'});keep();draw()}
 $('wiz').addEventListener('click',e=>{
  const t=e.target;
- if(t.closest('[data-add]'))add(t.closest('[data-add]').dataset.add);
+ if(t.closest('[data-tq]')){const b=t.closest('[data-tq]'),i=+b.dataset.tq,k=a.items.findIndex(x=>x.c===i);if(k>=0){const q=(+a.items[k].q||1)+ +b.dataset.d;if(q<1)a.items.splice(k,1);else a.items[k].q=Math.min(20,q);keep();draw()}}
+ else if(t.closest('[data-add]')){const v=t.closest('[data-add]').dataset.add;if(v==='x'){add(-1);const d=$('wiz').querySelector('.wzd');if(d){d.open=true;const L=$('wzL');if(L&&L.lastElementChild)L.lastElementChild.scrollIntoView({block:'nearest'})}}else{const i=+v,k=a.items.findIndex(x=>x.c===i);if(k>=0){a.items.splice(k,1);keep();draw()}else add(i)}}
  else if(t.closest('[data-q]')){const it=a.items[+t.closest('.wzi').dataset.i];it.q=Math.max(1,Math.min(20,(+it.q||1)+ +t.closest('[data-q]').dataset.q));keep();draw()}
  else if(t.closest('[data-x]')){a.items[+t.closest('.wzi').dataset.i].x=1;draw()}
  else if(t.closest('[data-rm]')){a.items.splice(+t.closest('.wzi').dataset.i,1);keep();draw()}
  else if(t.closest('[data-skip]')){a.skip=1;keep();close()}
  else if(t.closest('[data-go]')){
   const d=+t.closest('[data-go]').dataset.go;
-  if(d>0&&step===3){a.done=1;keep();close();build(true);A.go('plan');A.toast('Your plan is ready.');window.stayonTrack&&window.stayonTrack('plan-made')}
+  if(d>0&&step>=3){a.done=1;keep();close();build(true);A.go('plan');A.toast('Your plan is ready.');window.stayonTrack&&window.stayonTrack('plan-made')}
   else{step=Math.max(0,step+d);draw();$('wiz').querySelector('.wzm').scrollTop=0}
  }
 });
@@ -301,6 +327,8 @@ $('wiz').addEventListener('change',e=>{
  }
  if(t.dataset.a){const k=t.dataset.a;a[k]=k==='nepa'||k==='st'?+t.value:k==='genH'&&t.value!=='auto'?+t.value:t.value;if(k==='st'||k==='band')a.rate=0;keep();draw();return}
  if(t.name==='goal'){a.goal=+t.value;keep();return}
+ if(t.name==='nepa'){a.nepa=+t.value;a.rate=0;keep();return}
+ if(t.name==='gen'){a.gen=t.value;keep();draw();return}
  if(t.name==='mode'){a.mode=t.value;keep();draw();return}
  if(t.dataset.ot){const k=t.dataset.ot;a.own[k]=n(t.value,OLIM[k][0],OLIM[k][1],a.own[k]||0);keep();return}
  if(t.dataset.o){
@@ -313,6 +341,7 @@ $('wiz').addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('wiz').firstChild&&(a.done||a.skip))close()});
 $('wizBtn').addEventListener('click',()=>open(0));
+A.openQuestions=()=>open(0);
 
 const css=document.createElement('style');css.textContent=`
 .pl{margin-top:16px;padding:20px}.pl h2{font-size:clamp(22px,3.2vw,32px);max-width:28ch}.pl h3{font-size:20px;font-weight:800;margin:22px 0 4px}
@@ -348,7 +377,32 @@ const css=document.createElement('style');css.textContent=`
 a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}.pla .wzgo{color:#fff}
 .wzr{display:grid;gap:8px}.wzr label{display:flex!important;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
 .wzr input{width:22px;height:22px;accent-color:var(--bat);flex:none}.wzr b{display:block;font-size:16px;color:var(--ink)}.wzr small{font-weight:400}
-.wzr label:has(input:checked){border-color:var(--bat);box-shadow:0 0 0 1px var(--bat) inset}`;
+.wzr label:has(input:checked){border-color:var(--bat);box-shadow:0 0 0 1px var(--bat) inset}
+.wz{background:rgba(22,27,68,.6)}
+.wzb{background:var(--bg);border-radius:28px}
+@media(max-width:600px){.wzb{border-radius:0}}
+.wzt{border:0;padding:20px 20px 10px}.wzt small{font-weight:800;color:var(--mute)}.wzt h2{font-size:clamp(22px,5.4vw,28px);margin-top:4px}
+.wzt i{height:6px;background:#fff}.wzt u{background:var(--ink)}
+.wzm{padding:8px 20px 18px;gap:14px}
+.wzk{border:0;padding:12px 20px 18px;background:var(--bg)}
+.wzh3{font-family:Overpass,sans-serif;font-size:16px;font-weight:800;margin:6px 0 -4px}
+.wzg{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
+.wzp{display:grid;gap:6px;align-content:start}
+.wza{display:grid;justify-items:center;gap:1px;padding:10px 6px 9px;border-radius:18px;border:2px solid transparent;background:#fff;cursor:pointer;text-align:center;font-weight:800;font-size:14px;line-height:1.2;color:var(--ink);width:100%;min-height:118px}
+.wza svg{width:60px;height:52px}
+.wza small{font-weight:600;font-size:12px;color:var(--mute)}
+.wzp.sel .wza{border-color:var(--ink);background:#fff1bf}
+.wzp .wzst{justify-self:center;background:#fff;border:0}.wzp .wzst button{width:38px;height:38px;background:#fff;font-size:20px}.wzp .wzst b{min-width:28px;font-size:16px}
+.wzd{background:#fff;border-radius:18px;padding:4px 14px}.wzd summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center}
+.wzd[open]{padding-bottom:14px}
+.wzi{background:var(--bg);border:0}
+.wzr label{background:#fff;border:2px solid transparent;border-radius:18px;padding:14px}
+.wzr label:has(input:checked){border-color:var(--ink);background:#fff1bf;box-shadow:none}
+.wzr input{accent-color:var(--ink)}
+.wzm select,.wzm input[type=number],.wzh input{background:#fff;border:2px solid var(--line);border-radius:12px;height:48px}
+.wzm > label{font-size:15px;color:var(--ink)}
+.wzk .btn:not(.wzgo){background:transparent}
+`;
 document.head.append(css);
 
 render();
